@@ -1,7 +1,7 @@
 const $=i=>document.getElementById(i),KEY='ict-lab-v7',DAY=864e5;
 const CLOUD=!!(CLOUD_CFG.url&&CLOUD_CFG.key);
 const DEMO={s:['ICT-2026-001','demo1234','রাফি আহমেদ'],t:['TEACHER-01','demo1234','ডেমো শিক্ষক']};
-const fresh=()=>({user:'',lab:{},pr:{},ex:[],log:[],right:0,wrong:{},open:false,ch:2,code:'',py:'',sql:'',cur:null,pk:null,cq:{},cqr:{},dt:{},pw:{},ft:{cur:null,h:[]},cqw:{},pl:null,dg:null,dgc:null});
+const fresh=()=>({user:'',lab:{},pr:{},ex:[],log:[],right:0,wrong:{},open:false,ch:2,code:'',py:'',sql:'',cur:null,pk:null,cq:{},cqr:{},dt:{},pw:{},ft:{cur:null,h:[]},cqw:{},pl:null,dg:null,dgc:null,xl:{}});
 /* AP: এই ফোনের কথা (পরিচয় দেখা হয়েছে কি না, নিজের নাম)। নিজের অগ্রগতি ডেমো থেকে আলাদা জায়গায় থাকে */
 let AP={};try{AP=JSON.parse(localStorage.getItem('ict-lab-app'))||{}}catch(e){}if(CLOUD)AP.me=0;
 const saveAP=()=>{try{localStorage.setItem('ict-lab-app',JSON.stringify(AP))}catch(e){}},SK=()=>KEY+(AP.me?'-me':'');
