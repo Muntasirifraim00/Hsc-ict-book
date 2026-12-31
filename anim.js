@@ -1,13 +1,13 @@
 /* অ্যানিমেশন: AN[পাঠ]={t:নাম, rep:1 হলে পুরোনো ধাপের ছবির বদলে, s:[{d:সেকেন্ড, c:কথা, f:(p,t)=>আঁকা}], q:[প্রশ্ন,[ঠিক,ভুল,…],কারণ]}
    আঁকার মাপ সব সময় 360×270, পর্দা অনুযায়ী নিজে বড়-ছোট হয়। */
-const AN={};
+const AN={},bnA=n=>bn(n);
 const AK=(()=>{let g;const C={bg:'#0a1f57',ink:'#ffffff',dim:'#9db7ee',one:'#ffd23f',zero:'#6fa0ff',or:'#ff9a3d',gr:'#4fd889',bad:'#ff8a66',pan:'#16357f',line:'#3a63bd'};
  const cl=x=>x<0?0:x>1?1:x,sg=(p,a,b)=>cl((p-a)/(b-a)),es=x=>x*x*(3-2*x),se=(p,a,b)=>es(sg(p,a,b)),mx=(a,b,p)=>a+(b-a)*p;
  const al=(a,f)=>{if(a<=0)return;const o=g.globalAlpha;g.globalAlpha=o*Math.min(1,a);f();g.globalAlpha=o};
  const tx=(s,x,y,z=16,c=C.ink,a='center',w=700,F="'Hind Siliguri'")=>{g.font=`${w} ${z}px ${F},sans-serif`;g.fillStyle=c;g.textAlign=a;g.textBaseline='middle';g.fillText(s,x,y+1)};
  const rr=(x,y,w,h,r,f,s,l=2)=>{g.beginPath();g.roundRect(x,y,w,h,r);if(f){g.fillStyle=f;g.fill()}if(s){g.strokeStyle=s;g.lineWidth=l;g.stroke()}};
  const ln=(P,c,w=3,D)=>{g.beginPath();P.forEach((q,i)=>i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]));g.strokeStyle=c;g.lineWidth=w;g.lineCap=g.lineJoin='round';g.setLineDash(D||[]);g.stroke();g.setLineDash([])};
- const dt=(x,y,r,c,gl=0)=>{if(gl){const G=g.createRadialGradient(x,y,0,x,y,r*gl);G.addColorStop(0,c);G.addColorStop(1,c+'00');g.fillStyle=G;g.beginPath();g.arc(x,y,r*gl,0,7);g.fill()}g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,7);g.fill()};
+ const dt=(x,y,r,c,gl=0)=>{if(gl){const h=c.length<7?'#'+c[1]+c[1]+c[2]+c[2]+c[3]+c[3]:c.slice(0,7),G=g.createRadialGradient(x,y,0,x,y,r*gl);G.addColorStop(0,c);G.addColorStop(1,h+'00');g.fillStyle=G;g.beginPath();g.arc(x,y,r*gl,0,7);g.fill()}g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,7);g.fill()};
  /* পথের p অংশ পর্যন্ত */
  const pt=(P,p)=>{const L=P.slice(1).map((q,i)=>Math.hypot(q[0]-P[i][0],q[1]-P[i][1])),S=L.reduce((a,b)=>a+b,0);let d=cl(p)*S,O=[P[0]];for(let i=0;i<L.length;i++){if(d<=L[i]){const k=L[i]?d/L[i]:0;O.push([mx(P[i][0],P[i+1][0],k),mx(P[i][1],P[i+1][1],k)]);break}O.push(P[i+1]);d-=L[i]}return O};
  const ar=(a,b,c,w=3)=>{ln([a,b],c,w);const t=Math.atan2(b[1]-a[1],b[0]-a[0]),k=9;ln([[b[0]-k*Math.cos(t-.5),b[1]-k*Math.sin(t-.5)],b,[b[0]-k*Math.cos(t+.5),b[1]-k*Math.sin(t+.5)]],c,w)};
