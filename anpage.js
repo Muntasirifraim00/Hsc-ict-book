@@ -1,0 +1,8 @@
+/* সব অ্যানিমেশন এক পাতায় */
+function anPage(){const V=st.av||{},ids=Object.keys(AN),n=ids.filter(i=>V[i]).length;
+ page(`<section class="blue hm"><div class="hmh"><div><small>পুরো বই থেকে</small><h1>${bn(ids.length)}টি অ্যানিমেশন</h1></div></div><p class="anpd">কঠিন বিষয়টা চলতে দেখো, থামাও, পেছাও, ধীরে চালাও। শেষে একটা ছোট প্রশ্ন।</p>${n?`<p class="anpd"><b>${bn(n)}টি দেখেছ</b></p>`:''}<div class="dpo anpn">${CH.map(c=>`<button data-c="${c}">${CX[c].s}</button>`).join('')}</div></section>
+ <section class="anpg">${CH.map(c=>`<h2 class="anh2" id="ac${c}">${CX[c].s}</h2><div class="ancs">${ALLS.filter(l=>l.ch==c&&AN[l.id]).map(l=>`<a href="#l-${l.id}" data-an="${l.id}"><span><canvas width="320" height="240" aria-hidden="true"></canvas><i>${V[l.id]?'✓':'<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M13 8l20 12-20 12z"/></svg>'}</i></span><b>${AN[l.id].t}</b><small>${l.no} ${l.t}</small></a>`).join('')}</div>`).join('')}</section>`);
+ const draw=a=>{const A=AN[a.dataset.an],s=A.s[Math.min(1,A.s.length-1)],x=a.querySelector('canvas').getContext('2d');x.setTransform(320/360,0,0,240/270,0,0);x.fillStyle=AK.C.bg;x.fillRect(0,0,360,270);AK.set(x);x.save();s.f(.82,s.d*.82);x.restore()};
+ const O=new IntersectionObserver(E=>E.forEach(e=>{if(e.isIntersecting){O.unobserve(e.target);draw(e.target)}}),{rootMargin:'300px'});
+ document.fonts.load("700 16px 'Hind Siliguri'",'অক').then(()=>document.querySelectorAll('[data-an]').forEach(a=>O.observe(a)));
+ $('app').onclick=e=>{const a=e.target.closest('[data-an]'),b=e.target.closest('[data-c]');if(a)anGo=1;else if(b){const h=$('ac'+b.dataset.c);scrollTo({top:h.getBoundingClientRect().top+scrollY-80,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'})}}}

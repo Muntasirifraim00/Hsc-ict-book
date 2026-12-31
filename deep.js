@@ -17,7 +17,7 @@ const drill=(el,l,D)=>{let q,h=0,got=0,run=0,bad=0,last='';const lead=s=>/^[01A-
 return{
  read:l=>{const D=DP[l.id];return D?`<div class="dst"><span aria-hidden="true">${FACE}</span><div><h2>আগে একটা গল্প</h2>${D.story}</div></div>${AN[l.id]?'<div class="anvb" id="anvb"></div>':''}${D.play&&!AN[l.id]?.rep?'<div class="dpl" id="dpl"></div>':''}`:''},
  lab:l=>{const D=DP[l.id];return D?`${(D.labs||[]).map(([t,s],i)=>`<div class="dlb"><div class="dlh"><i class="${x(l.id).l[i]?'ok':''}" id="dlk${i}">${x(l.id).l[i]?'✓':bn(i+2)}</i><div><h3>${t}</h3><p>${s}</p></div></div><div class="bench" id="dl${i}"></div></div>`).join('')}${D.drill?'<div class="drl" id="drl"></div>':''}`:''},
- on:l=>{const D=DP[l.id];if(!D)return;if(AN[l.id])animBox($('anvb'),AN[l.id]);if(D.play&&!AN[l.id]?.rep)player($('dpl'),D.play);(D.labs||[]).forEach((L,i)=>L[2]($('dl'+i),()=>{const X=x(l.id);if(!X.l[i]){X.l[i]=1;st.touched=1;save()}const k=$('dlk'+i);k.textContent='✓';k.className='ok'}));if(D.drill)drill($('drl'),l,D.drill)},
+ on:l=>{const D=DP[l.id];if(!D)return;if(AN[l.id]){animBox($('anvb'),AN[l.id],l.id);if(anGo){anGo=0;setTimeout(()=>{const e=$('anvb');if(e)scrollTo({top:e.getBoundingClientRect().top+scrollY-(innerWidth<860?128:132),behavior:'instant'})},60)}}if(D.play&&!AN[l.id]?.rep)player($('dpl'),D.play);(D.labs||[]).forEach((L,i)=>L[2]($('dl'+i),()=>{const X=x(l.id);if(!X.l[i]){X.l[i]=1;st.touched=1;save()}const k=$('dlk'+i);k.textContent='✓';k.className='ok'}));if(D.drill)drill($('drl'),l,D.drill)},
  n:l=>DP[l.id]?.labs?.length||0,_nz:nz}})();
 /* ছোট সাহায্যকারী */
 const bxs=(s,c='')=>`<div class="bits ${c}">${[...String(s)].map(v=>v=='.'?'<b class="pt">.</b>':v==' '?'<b class="sp"></b>':`<span class="bit ${v=='1'?'on':''}">${v}</span>`).join('')}</div>`;
