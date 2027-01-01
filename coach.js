@@ -1,0 +1,69 @@
+/* সৃজনশীল লেখার কোচ: উত্তর পড়ে ছক ধরে আনুমানিক নম্বর, কী বাদ গেছে, আর ইশারা। সব হিসাব ফোনেই হয় */
+const COACH=(()=>{
+ const MC={$C:'তাই|সুতরাং|অতএব|আমার মত|মনে করি|মনে হয়|মতে|পরিশেষে|সব মিলিয়ে|সবশেষে|বলা যায়|উচিত|যুক্তিসংগত|যৌক্তিক|সিদ্ধান্ত|শ্রেয়|উপযুক্ত|ভালো|উত্তম|সেরা|বেছে|প্রয়োজন|দরকার|সবচেয়ে|অপরিহার্য|নেওয়া যায়|হওয়া চাই',$W:'কারণ|কেননা|যেহেতু|তাই|ফলে|বলে|জন্য|যাতে|কারনে',$V:'তুলনা|চেয়ে|তবে|কিন্তু|অন্যদিকে|পক্ষান্তরে|পার্থক্য|অপরদিকে|আবার|যেখানে'};
+ const DG='০১২৩৪৫৬৭৮৯',low=s=>String(s).normalize('NFC').replace(/[\u200b-\u200d\ufeff]/g,'').replace(/[০-৯]/g,c=>DG.indexOf(c)).replace(/[−–—]/g,'-').replace(/[“”„]/g,'"').replace(/[‘’]/g,"'").toLowerCase().replace(/(\d),(?=\d{2,3}(?!\d))/g,'$1');
+ /* বানানভেদ এক করা: ী/ি, ূ/ু, ণ/ন, শ/ষ/স, ঁ */
+ const nz=s=>low(s).replace(/ী/g,'ি').replace(/ূ/g,'ু').replace(/ণ/g,'ন').replace(/[শষ]/g,'স').replace(/ঁ/g,'').replace(/[\u09a1\u09a2]\u09bc|[\u09dc\u09dd]/g,'র').replace(/\u09af\u09bc|\u09df/g,'য').replace(/ৎ/g,'ত').replace(/ঙ্গ/g,'ংগ').replace(/ঙ/g,'ং').replace(/ো/g,'ও').replace(/্যা/g,'া');
+ const BN=/[\u0980-\u09ff]/,WD=/[\u0980-\u09ff]+(?:-[\u0980-\u09ff]+)*|[a-z_][a-z0-9_.]*|\d+(?:\.\d+)?/g;
+ const ed=(a,b,m)=>{if(Math.abs(a.length-b.length)>m)return 9;let p=Array.from({length:b.length+1},(_,i)=>i);for(let i=1;i<=a.length;i++){const q=[i];let lo=i;for(let j=1;j<=b.length;j++){q[j]=Math.min(p[j]+1,q[j-1]+1,p[j-1]+(a[i-1]!=b[j-1]));lo=Math.min(lo,q[j])}if(lo>m)return 9;p=q}return p[b.length]};
+ const prep=t=>{const l=low(t),z=nz(t).replace(/\s+/g,' ');return{t:String(t),l,z,sq:z.replace(/\s+/g,''),w:z.match(WD)||[],raw:l.match(WD)||[]}};
+ /* বইয়ের ভাষায় যে শব্দ আছে, সেটা ভুল বানান নয় */
+ let VO=null;const vocab=()=>{if(VO)return VO;VO=new Set;const d=document.createElement('div');CH.forEach(c=>{CI[c].cq.forEach(Q=>{d.innerHTML=[Q.s,...Q.q.flatMap(x=>[x[0],x[2]])].join(' ').replace(/</g,' <');(nz(d.textContent).match(WD)||[]).forEach(w=>VO.add(w))});chL(c).forEach(l=>l.e.forEach(q=>{d.innerHTML=[q[0],...q[1],q[2]].join(' ').replace(/</g,' <');(nz(d.textContent).match(WD)||[]).forEach(w=>VO.add(w))}))});return VO};
+ const one=(T,a)=>{const A=nz(a).replace(/\s+/g,' ');if(!A.trim())return'';
+  if(/^-?\d+(\.\d+)?$/.test(A.trim())){const n=A.trim().replace('.','\\.'),r=new RegExp('(^|[^\\d.])'+n+'(?![\\d])');return r.test(T.z)||A.trim().length>4&&T.sq.includes(A.trim())?a:''}
+  if(/^[a-z0-9 ]+$/.test(A))return new RegExp('(^|[^a-z0-9_])'+A.trim().replace(/ /g,'\\s+')+(A.trim().length>4?'':'(?![a-z0-9_])')).test(T.z)?a:'';
+  if(!BN.test(A))return T.z.includes(A)||T.sq.includes(A.replace(/\s+/g,''))?a:'';
+  if(/[ \-]/.test(A.trim())||!/^[\u0980-\u09ff]+$/.test(A)){const B=A.replace(/[\s\-]+/g,' ').trim();return(' '+T.z.replace(/[\s\-]+/g,' ')).includes(' '+B)||T.sq.replace(/-/g,'').includes(B.replace(/ /g,''))&&B.length>6?a:''}
+  for(const w of T.w)if(A.length<3?w==A:w.startsWith(A)||w.includes('-'+A))return a;
+  if(A.length>5){const m=A.length>9?2:1;for(const w of T.w)if(BN.test(w)&&!vocab().has(w)&&w[0]==A[0]&&w.length>=A.length-m&&(ed(w.slice(0,A.length),A,m)<=m||ed(w.slice(0,A.length+1),A,m)<=m)){(T.fz=T.fz||{})[w]=a;return a}}
+  return''};
+ const alt=(T,g,E)=>{for(const a of g.split('|')){if(MC[a.trim()]){const r=MC[a.trim()].split('|').find(x=>one(a.trim()=='$C'?E:T,x));if(r)return r}else{const r=one(T,a);if(r)return r.trim()}}return''};
+ /* একটা পয়েন্ট: কোন অংশ মিলেছে, কোনটা মেলেনি */
+ const grp=(T,g,E)=>{const m=g.match(/^(\d)#(.*)$/);if(!m){const r=alt(T,g,E);return{ok:!!r,h:r?[r]:[],miss:r?[]:[g]}}const L=m[2].split(','),H=L.map(x=>alt(T,x,E)),n=H.filter(Boolean).length;return{ok:n>=+m[1],h:H.filter(Boolean),miss:n>=+m[1]?[]:L.filter((_,i)=>!H[i])}};
+ const point=(T,p,E)=>{let b=null;for(const v of p.split(/\|(?=\d#)/)){const G=v.trim().split(' & ').map(g=>grp(T,g.trim(),E)),ok=G.every(x=>x.ok),h=[...new Set(G.flatMap(x=>x.h))],r={s:ok?1:h.length?.5:0,h,miss:G.flatMap(x=>x.miss)};if(!b||r.s>b.s)b=r}return b};
+
+ /* ক ও খ: নমুনা উত্তরের আসল শব্দগুলো কতটা এসেছে */
+ const SUF=/(গুলোর|গুলোকে|গুলোতে|গুলো|গুলি|দেরকে|দের|টিকে|টির|টিতে|টার|টি|টা|যের|কে|ের|তে|এর|েও|েই|র|ে|ও|ই)$/,stem=w=>{for(let i=0;i<2;i++){const s=w.replace(SUF,'');if(s.length>=3&&s!=w)w=s;else break}return w};
+ const SY=['ডেটা তথ্য উপাত্ত','চিকিৎসক ডাক্তার','যুক্ত সংযুক্ত সংযোগ জোড়া জুড়ে','পাঠানো পাঠায় প্রেরণ স্থানান্তর পাঠানোর যায় পাঠাতে','গ্রহণ পায় প্রাপক গ্রাহক পাওয়া','ব্যবস্থা পদ্ধতি প্রযুক্তি প্রক্রিয়া কৌশল উপায়','তৈরি বানানো গড়া নির্মাণ','আলাদা ভিন্ন পৃথক','একসঙ্গে একসাথে একত্রে','ব্যবহার প্রয়োগ','ছোট ক্ষুদ্র','সংঘর্ষ কলিশন ধাক্কা','ক্রম ধারাবাহিক পর্যায় ধাপ','ঠিকানা অ্যাড্রেস','সংকেত সিগন্যাল','নির্দেশ কমান্ড','সংখ্যা নম্বর','রেকর্ড সারি','ফিল্ড কলাম','ভুল ত্রুটি এরর','বেশি বাড়ে বৃদ্ধি অধিক বাড়া','কম কমে হ্রাস কমা','বদলানো বদলায় রূপান্তর পরিবর্তন বদল','মানুষ ব্যক্তি লোক','অনুমতি অনুমোদন','ধ্বংস নষ্ট','ইন্টারনেট অনলাইন','রাখা সংরক্ষণ জমা','যন্ত্র ডিভাইস কম্পিউটার মেশিন','অনন্য ইউনিক স্বতন্ত্র','ফাঁকা খালি শূন্য','সর্বোচ্চ সর্বাধিক','নকশা ডিজাইন','সাহায্যে মাধ্যমে দিয়ে'].map(s=>s.split(' ').map(x=>stem(nz(x))));
+ const syn=Object.fromEntries(SY.flatMap(g=>g.map(x=>[x,g]))),ST=new Set('এবং অথবা তাকে বলে হলো করে করা হয় এমন থাকে এটি একটি কোনো সেই যার যাকে তার এই জন্য হতে থেকে দিয়ে নিয়ে মধ্যে সঙ্গে যায় পারে কী যা যে সব শুধু আর না নেই আছে তা ওই এক দুই করলে হলে হতো লাগে এতে সেটা কিছু অনেক প্রতি প্রতিটি যেমন কিন্তু তবে বা ও আবার নিজের হয়ে করতে করার যত তত'.split(' ').map(x=>stem(nz(x))));
+ const txt=h=>{const d=document.createElement('div');d.innerHTML=String(h).replace(/<(br|\/li|\/tr|\/p|\/h\d|\/pre|\/div)[^>]*>/g,'\n$&').replace(/<\/t[dh]>/g,' $&');return d.textContent};
+ let DF=null;const words=s=>[...new Set((nz(s).match(WD)||[]).map(stem))].filter(w=>w.length>1&&!ST.has(w));
+ const df=()=>{if(DF)return DF;DF={n:0,m:{}};CH.forEach(c=>CI[c].cq.forEach(Q=>Q.q.slice(0,2).forEach(x=>{DF.n++;words(txt(x[2])).forEach(w=>DF.m[w]=(DF.m[w]||0)+1)})));return DF};
+ const cover=(T,Q,j)=>{const D=df(),q=new Set(words(txt(Q.q[j][0]))),W=words(txt(Q.q[j][2])).filter(w=>!q.has(w)),S=T.w.map(stem),wt=w=>Math.log(1+D.n/(D.m[w]||1)),hit=w=>(syn[w]||[w]).some(a=>S.some(s=>s==a||a.length>3&&(s.startsWith(a)||a.startsWith(s)&&s.length>3)||a.length>5&&ed(s,a,1)<=1)),H=W.filter(hit),t=W.reduce((a,w)=>a+wt(w),0)||1;return{c:H.reduce((a,w)=>a+wt(w),0)/t,h:H,m:W.filter(w=>!H.includes(w)),n:W.length}};
+ const KX={'1-3':'ইন্টারনেট|internet & থিংস|things'};
+ const tail=t=>{const s=t.split(/[।?!\n;]+/).filter(x=>x.trim());return prep(s.slice(-Math.max(2,Math.ceil(s.length*.35))).join(' । '))};
+ /* উদ্দীপকের নাম, সংখ্যা ও বিশেষ শব্দ */
+ const stim=Q=>{const t=txt(Q.s),c=words(t).filter(w=>w.length>3);return c};
+ function grade(K,j,text){const Q=CI[K[0]].cq[+K.slice(2)],P=Q.q[j][3]||CL[j][3],T=prep(text),n=T.raw.length+(text.match(/[<>=+*/{}\[\]]/g)||[]).length*.3,E=tail(text);let R;
+  if(j<2){const V=cover(T,Q,j);if(j==0){const x=KX[K]&&point(T,KX[K],E),ok=x?x.s==1:V.c>=.34&&V.h.length>=Math.min(2,V.n);R=[{s:ok?1:V.h.length?.5:0,h:x?x.h:V.h}]}
+   else{const a=V.c>=.2&&V.h.length>=Math.min(3,V.n),w=!!alt(T,'$W|যেমন|উদাহরণ|ধরো|অর্থাৎ|না হলে|নইলে',E)||T.t.split(/[।\n]/).filter(x=>x.trim().length>12).length>1;R=[{s:a?1:V.h.length>1?.5:0,h:V.h},{s:a&&w&&n>=10?1:w&&V.h.length>1?.5:0,h:[]}]}}
+  else{const p=CQK[K],A=j==2?p.slice(0,3):p.slice(3);R=A.map(x=>point(T,x,E));const k=R.length-1;if(j==3&&R.slice(0,k).every(x=>x.s<1))R[k]={...R[k],s:0}}
+  /* এক-দুই শব্দে পুরো নম্বর নয় */
+  const cap=[1,Math.floor(n/6),Math.floor(n/5),Math.floor(n/5.5)][j];let s=R.filter(x=>x.s==1).length,short=0;if(s>cap){short=1;s=Math.max(0,cap)}
+  const num=(text.match(/[\d০-৯]/g)||[]).length/Math.max(1,text.length)>.16,sw=new Set(stim(Q)),mine=T.raw.length,cop=(()=>{if(j<2||mine<12)return 0;const a=nz(txt(Q.s)).match(WD)||[],g=new Set;for(let i=0;i+4<a.length;i++)g.add(a.slice(i,i+5).join(' '));let h=0;for(let i=0;i+4<T.w.length;i++)if(g.has(T.w.slice(i,i+5).join(' ')))h++;return h/Math.max(1,T.w.length-4)})();
+  if(cop>.4&&s>1)s=1;const full=s==P.length;const code=/<\/?[a-z]+|print\(|select |for .* in |def |create table|update /i.test(text)||/<pre|class="pc/.test(Q.q[j][2]),tip=[];
+  if(short)tip.push(code?'খুব ছোট হয়ে গেছে। পুরো কোড বা সব ধাপ লেখো।':'শুধু শব্দ নয়, পুরো বাক্যে বুঝিয়ে লেখো।');else if(!full&&mine<[4,14,28,45][j]&&!code&&!num)tip.push(['আরেকটু পুরো করে এক বাক্যে লেখো।','দুই থেকে তিন বাক্য লেখো, সঙ্গে একটা কারণ।','ছোট হয়ে গেছে। বোর্ডে গ-তে অন্তত আধা পৃষ্ঠা লেখে।','ছোট হয়ে গেছে। ঘ-তে দুই দিক আলাদা প্যারায় লেখো।'][j]);
+  if(j==0&&mine>45)tip.push('ক-তে এক বাক্যই যথেষ্ট। সময় বাঁচাও।');
+  if(cop>.4)tip.push('উদ্দীপক হুবহু তুলে দিয়েছ। নিজের ভাষায় বুঝিয়ে লেখো।');
+  if(j>1&&!code&&!num&&mine>8&&!T.w.map(stem).some(w=>sw.has(w)))tip.push('উদ্দীপকের নাম বা ঘটনা একবারও আসেনি। সেটা টেনে আনো।');
+  if(j==3&&!code&&!num&&mine>15&&!alt(T,'$C',E))tip.push('শেষে "তাই আমার মতে…" দিয়ে একটা সিদ্ধান্ত লেখো।');
+  const sp=Object.entries(T.fz||{}).filter(([w,a])=>!/[ |]/.test(a)).slice(0,3).map(([w,a])=>[T.raw.find(r=>nz(r)==w)||w,a]);
+  return{s,m:P.length,R:R.map((x,i)=>({...x,t:P[i]})),tip:tip.slice(0,3),sp,n:mine,short}}
+ /* ইশারা: নমুনা উত্তরের যে বাক্যে পয়েন্টটা আছে, তার আসল শব্দ ঢেকে */
+ const segs=h=>txt(h).split(/\n|(?<=।)\s*/).map(s=>s.replace(/\s+/g,' ').trim()).filter(s=>s.length>6);
+ const hint=(K,j,i)=>{const Q=CI[K[0]].cq[+K.slice(2)],S=segs(Q.q[j][2]);if(j<2){const s=S[j==1&&i==1?S.length-1:0]||'',D=df(),q=new Set(words(txt(Q.q[j][0]))),W=words(s).filter(w=>!q.has(w)).sort((a,b)=>(D.m[a]||0)-(D.m[b]||0)).slice(0,Math.max(2,Math.ceil(words(s).length*.35)));return blank(s,w=>W.includes(stem(nz(w))))}
+  const p=CQK[K][j==2?i:3+i],L=p.split(/\|(?=\d#)/)[0].split(' & ').flatMap(g=>g.replace(/^\d#/,'').split(',')).flatMap(a=>a.split('|')).filter(a=>!/^\$/.test(a.trim())&&nz(a).trim().length>1);let b=null,bs=0;S.forEach(s=>{const T=prep(s),E=T,n=L.filter(a=>one(T,a)).length;if(n>bs){bs=n;b=s}});if(!b)return'';if(b.length>190)b=b.slice(0,190).replace(/\s\S*$/,'')+'…';const M=L.filter(a=>one(prep(b),a));return blank(b,w=>M.some(a=>one(prep(w),a)||nz(a).trim().split(/[ \-]/).some(x=>x.length>2&&nz(w).startsWith(x))))};
+ const blank=(s,f)=>{let k=0;const r=s.replace(/[\u0980-\u09ff]+(?:-[\u0980-\u09ff]+)*|[A-Za-z_]{2,}|[\d০-৯.]*[\d০-৯]/g,w=>f(w)&&k<6?(k++,'\u0001'):w);return k?E(r).replace(/\u0001/g,'<u class="chb"></u>'):''};
+ /* ---------- কোচের কার্ড ---------- */
+ const GO=[[4,25],[15,45],[35,110],[60,180]],wc=t=>(t.match(/\S+/g)||[]).length;
+ const isC=Q=>j=>/<pre|class="pc/.test(Q.q[j][2]);
+ const meter=(Q,j,t)=>{const n=wc(t);if(isC(Q)(j))return`<span class="chm"><i style="width:${Math.min(100,n/12*100)}%"></i></span><small>${bn(n)}টি অংশ লেখা। কোড বা ধাপ পুরোটা লেখো।</small>`;const[a,b]=GO[j];return`<span class="chm ${n>=a?n>b?'hi':'ok':''}"><i style="width:${Math.min(100,n/a*100)}%"></i></span><small>${bn(n)}টি শব্দ${n<a?`, মোটামুটি ${bn(a)}টি হলে ভালো`:n>b?', একটু ছোট করলে সময় বাঁচবে':', মাপ ঠিক আছে'}</small>`};
+ const esc=s=>E(String(s)),ok=s=>s==1,TK1='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l5 5 9-11" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+ const head=(s,m)=>s==m?'পুরো নম্বরের মতো উত্তর!':s>=m/2?'ভালো, আর একটু বাকি':s?'শুরুটা হয়েছে':'আসল কথাটা এখনো আসেনি';
+ const face=p=>`<svg class="chf" viewBox="0 0 80 80" aria-hidden="true"><path d="M8 34 40 18l32 16-32 16z" fill="#1463ff" stroke="#0b1f4d" stroke-width="3" stroke-linejoin="round"/><circle cx="40" cy="46" r="24" fill="#ffd9a8" stroke="#0b1f4d" stroke-width="3"/><path d="M13 35q27-20 54 0l-27 10z" fill="#1463ff" stroke="#0b1f4d" stroke-width="3" stroke-linejoin="round"/><path d="M67 35v17" stroke="#ff8a1f" stroke-width="4" stroke-linecap="round"/><circle cx="32" cy="50" r="3" fill="#0b1f4d"/><circle cx="48" cy="50" r="3" fill="#0b1f4d"/><path d="${p>=.99?'M29 57q11 11 22 0z':p>=.5?'M31 58q9 7 18 0':'M33 60h14'}" fill="${p>=.99?'#fff':'none'}" stroke="#0b1f4d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+ const card=(K,j,G,prev)=>`<div class="chc ${G.s==G.m?'fl':''}" aria-live="polite"><div class="chh">${face(G.s/G.m)}<div><b>${head(G.s,G.m)}</b><span>${prev!=null&&prev!=G.s?`আগে ${bn(prev)}, এখন ${bn(G.s)}`:'কোচের আন্দাজ, বোর্ডের নম্বর নয়'}</span></div><p><b>${bn(G.s)}</b>/${bn(G.m)}</p></div>
+  <ul class="chl">${G.R.map((x,i)=>`<li class="${x.s==1?'y':x.s?'h':'n'}" style="--i:${i}"><i>${x.s==1?TK1:x.s?'½':'?'}</i><div><b>${x.t}</b>${x.s==1?'<span>পেয়েছি</span>':`<span>${x.s?'ছুঁয়ে গেছ, পুরো হয়নি':'এখনো নেই'}</span><details data-h="${i}"><summary>ইশারা দাও</summary><p></p></details>`}</div></li>`).join('')}</ul>
+  ${G.tip.length?`<div class="cht"><b>লেখাটা আরও ভালো করতে</b><ul>${G.tip.map(t=>`<li>${t}</li>`).join('')}</ul></div>`:''}${G.sp.length?`<p class="chsp"><b>বানান দেখো:</b> ${G.sp.map(([a,b])=>`<span><s>${esc(a)}</s> ${esc(b)}</span>`).join(' ')}</p>`:''}</div>`;
+ const bars=()=>{const T=[[0,0],[0,0],[0,0],[0,0]];Object.values(st.cq||{}).forEach(d=>d.forEach((v,j)=>{if(v!=null){T[j][0]+=v;T[j][1]++}}));if(T.reduce((a,x)=>a+x[1],0)<4)return'';const P=T.map((x,j)=>x[1]?x[0]/x[1]/(j+1):null),lo=P.reduce((a,v,j)=>v!=null&&(a<0||v<P[a]-.001)?j:a,-1),AD=['সংজ্ঞাগুলো এক বাক্যে মুখস্থ করো।','সঙ্গে একটা কারণ বা উদাহরণ দাও।','আগে বিষয়ের নাম, তারপর উদ্দীপকের সঙ্গে মেলাও।','দুই দিক লিখে শেষে নিজের সিদ্ধান্ত দাও।'];
+  return`<div class="pn chp"><h2>${P[lo]>=.85?'চার অংশেই ভালো লিখছ':`${KG[lo]} অংশে সবচেয়ে বেশি নম্বর কাটছে`}</h2><p>${P[lo]>=.85?'এবার ঘড়ি ধরে লেখো।':AD[lo]}</p>${P.map((v,j)=>`<div class="hb ${j==lo&&v<.85?'low':''}"><div class="chk1"><b>${KG[j]}</b> ${CL[j][0]}</div><span><i style="width:${(v||0)*100}%"></i></span><b>${v==null?'বাকি':bn(Math.round(v*100))+'%'}</b></div>`).join('')}</div>`};
+ return{grade,hint,txt,prep,point,cover,meter,card,bars}})();
