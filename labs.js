@@ -1,6 +1,6 @@
 /* প্রতিটি ল্যাব: LABS[id](el, done)। view অবস্থা থেকে ছবি আঁকে, act বোতামের কাজ করে */
 const LABS={};
-const Lab=(el,s,view,act)=>{const r=()=>{const f=document.activeElement,k=el.contains(f)&&f.dataset.k;el.innerHTML=view(s);if(k){const n=[...el.querySelectorAll('[data-k]')].find(x=>x.dataset.k==k&&/BUTTON|INPUT/.test(x.tagName));n&&n.focus({preventScroll:true})}};
+const Lab=(el,s,view,act)=>{el.onpointerdown=null;const r=()=>{const f=document.activeElement,k=el.contains(f)&&f.dataset.k;el.innerHTML=view(s);if(k){const n=[...el.querySelectorAll('[data-k]')].find(x=>x.dataset.k==k&&/BUTTON|INPUT/.test(x.tagName));n&&n.focus({preventScroll:true})}};
  el.onclick=e=>{const b=e.target.closest('[data-k]');if(!b||b.disabled||b.tagName=='INPUT')return;act(s,b.dataset.k,r);r()};r();return r};
 const goals=(list,n)=>`<div class="lgl ${n>=list.length?'fin':''}"><ol class="goals">${list.map((g,i)=>`<li class="${i<n?'ok':i==n?'now':''}"><span>${g}</span></li>`).join('')}</ol><p class="gnow">${n<list.length?`<small>${list.length>1?`কাজ ${bn(n+1)}/${bn(list.length)}`:'তোমার কাজ'}</small><b>${list[n]}</b>`:`<small>${bn(list.length)}টির মধ্যে ${bn(list.length)}টি</small><b>সব কাজ শেষ!</b>`}</p></div>`;
 const say=(t,c='')=>`<div class="say ${c}" aria-live="polite">${FACE}<span>${t}</span></div>`;

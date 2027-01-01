@@ -8,9 +8,9 @@ const cs=e=>[...e.querySelectorAll(ctl)].filter(x=>x.getBoundingClientRect().hei
 function tell(c){const n=c.classList,B=cs(c);
  if(n.contains('lgl'))return'এখন এই কাজটা করবে। শেষ হলে পরেরটা নিজে আসবে।';
  if(n.contains('say'))return'বুদ্ধি আর ভুলের কারণ এখানে লেখা থাকে। আটকালে এটা পড়ো।';
- if(n.contains('mcard'))return'আগে এই কার্ডটা পড়ো।';
+ if(n.contains('mcard')||n.contains('mdk'))return'কার্ডটা পড়ো। তারপর আঙুল দিয়ে টেনে ঠিক ঘরে ফেলো।';
  if(n.contains('q'))return'কী চাওয়া হচ্ছে, এখানে লেখা আছে।';
- if(n.contains('cap')||!c.getBoundingClientRect().height)return'';
+ if(n.contains('cap')||n.contains('mct')||!c.getBoundingClientRect().height)return'';
  if(c.matches('iframe'))return'এর ভেতরেই কাজ। সুইচে চাপ দাও, উপর-নিচ করে সব দেখো।';
  if(c.querySelector('textarea')&&(n.contains('cp')||c.querySelector('.cp,.src')))return'এটা কোড লেখার ঘর। ভেতরে চাপ দিয়ে লেখো বা বদলাও।'+(c.querySelector('button')?' নিচের ছোট বোতাম চাপলে কোড নিজে বসে যায়।':'');
  if(!B.length)return n.contains('hs')||n.contains('dbv')||c.querySelector('.out,iframe')||c.matches('pv-box')?'ফল এখানে দেখা যাবে।':n.contains('code')||c.matches('pre')?'এই কোডটা পড়ো।':n.contains('dials')?'মাপগুলো এখানে। তুমি কিছু বদলালে এগুলোও বদলাবে।':'এখানে চোখ রাখো। তুমি যা করবে, তার ফল এখানে দেখা যাবে।';
@@ -22,8 +22,8 @@ function tell(c){const n=c.classList,B=cs(c);
  if(go)return o.length?`বোতাম চেপে দেখো কী বদলায়। তৈরি হলে "${lab(go)}" চাপো।`:`এবার "${lab(go)}" চাপো।`;
  if(c.matches('svg')||c.querySelector('svg [data-k]'))return'ছবির ভেতরে চাপ দাও, কী বদলায় দেখো।';
  return o.length>1?'এখান থেকে একটা বেছে চাপ দাও।':'এখানে চাপ দাও।'}
-const parts=el=>{const R=[];let res=0,act=0;for(const c of el.children){if(!vis(c)&&c.tagName!='svg'&&c.tagName!='IFRAME')continue;const t=tell(c);if(!t)continue;const a=cs(c).length;if(a&&!c.matches('.lgl')){if(++act>4)continue}else if(!c.matches('.lgl,.say,.q,.mcard')&&++res>1)continue;R.push([c,t])}return R};
-const first=el=>[...el.children].find(c=>{if(c.matches('.lgl,.say,.q'))return 0;const B=cs(c);return B.length&&!B.every(x=>HLP.test(lab(x)))});
+const parts=el=>{const R=[];let res=0,act=0;for(const c of el.children){if(!vis(c)&&c.tagName!='svg'&&c.tagName!='IFRAME')continue;const t=tell(c);if(!t)continue;const a=cs(c).length;if(a&&!c.matches('.lgl')){if(++act>4)continue}else if(!c.matches('.lgl,.say,.q,.mcard,.mdk')&&++res>1)continue;R.push([c,t])}return R};
+const first=el=>[...el.children].find(c=>{if(c.matches('.lgl,.say,.q'))return 0;if(c.matches('.mdk'))return 0;const B=cs(c);return B.length&&!B.every(x=>HLP.test(lab(x)))});
 
 /* দেখিয়ে দাও: এক এক করে আলো ফেলা */
 let T=null;
