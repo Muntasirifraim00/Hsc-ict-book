@@ -1,0 +1,58 @@
+/* স্মার্ট রিভিশন: যা ভুল হয়েছে তা ১, ৩, ৭, ১৬ দিন পরে ফিরে আসে। চারবার ঠিক হলে "পাকা" */
+const SR=(()=>{const IV=[1,3,7,16],SZ=10,T0=()=>day0(Date.now()),plus=(t,n)=>{const d=new Date(t);d.setDate(d.getDate()+n);return+d};
+ const all=()=>st.sr=st.sr||{},live=()=>Object.entries(all()).filter(([,x])=>x.b<4&&x.q&&by(x.L));
+ /* পরের তারিখ: বোর্ড পরীক্ষা কাছে হলে তার আগেই ফিরবে */
+ const due=b=>{const t=T0(),d=plus(t,IV[b]),e=st.pl?.end?plus(day0(st.pl.end),-2):0;return e>t&&d>e?e:d};
+ const no=(L,q)=>{if(isT())return;const k=wkey(q),o=all()[k];all()[k]={L,q,b:0,d:due(0),t:Date.now(),n:(o?.n||0)+1}};
+ const up=(k,o)=>{const b=o.b+1;all()[k]=b>3?{L:o.L,b:4,t:Date.now(),n:o.n}:{...o,b,d:due(b),t:Date.now()};return b};
+ /* অন্য পরীক্ষায় ঠিক হলে: সময় হয়ে থাকলে এক ধাপ ওঠে, নইলে তারিখ যেমন ছিল থাকে */
+ const ok=q=>{const k=wkey(q),o=all()[k];if(o&&o.b<4&&o.d<=T0())up(k,o)};
+ /* আগে থেকে খাতায় জমা ভুলগুলো: দিনে ৬টি করে ভাগ */
+ const sync=()=>{const S=all();let i=0;Object.entries(st.wrong).forEach(([k,[L,q]])=>{if(!S[k]||!S[k].q&&S[k].b<4)S[k]={L,q,b:0,d:plus(T0(),Math.floor(i++/6)),t:Date.now(),n:1}})};
+ const list=()=>{sync();const t=T0();return live().filter(([,x])=>x.d<=t).sort(([,a],[,b])=>(t-b.d)/IV[b.b]-(t-a.d)/IV[a.b]||a.b-b.b||b.n-a.n)},n=()=>list().length;
+ const any=()=>n()||revT().length;
+ /* সংখ্যার প্রশ্ন হলে একই ধরনের নতুন প্রশ্ন, যাতে উত্তর মুখস্থ করে পার না পায় */
+ const sig=s=>s.replace(/<[^>]*>/g,'').replace(/[A-F\d০-৯.]+/g,'#');
+ const twin=(L,q)=>{const l=by(L),G=[...l.g,...l.p.filter(f=>typeof f=='function')],z=sig(q[0]);if(!z.includes('#'))return null;for(const g of G)for(let i=0;i<12;i++){let c;try{c=g(Math.random)}catch(e){break}if(sig(c[0])!=z)break;if(c[0]!=q[0]&&new Set(c[1]).size==c[1].length)return c}return null};
+ function make(){const c=[],cnt={},seen=new Set;for(const[k,x]of list()){if(c.length>=SZ)break;if((cnt[x.L]||0)>=4)continue;cnt[x.L]=(cnt[x.L]||0)+1;const w=x.b?twin(x.L,x.q):null,q=w||x.q;if(seen.has(q[0]))continue;seen.add(q[0]);c.push({L:x.L,q,k,w:w?1:0,b:x.b,n:x.n})}
+  const R=revT();if(c.length<SZ&&R.length)mixQs(R,SZ-c.length).forEach(([L,q])=>{if(!seen.has(q[0])){seen.add(q[0]);c.push({L,q,k:null})}});
+  return{t:Date.now(),i:0,N:c.length,c:c.map(x=>({...x,o:shuf(x.q[1]),a:null}))}}
+ const cur=()=>{const s=st.srs;if(s&&(Date.now()-s.t>2*DAY||!s.c?.length))st.srs=null;return st.srs||null};
+
+ const when=d=>{const n=Math.round((d-T0())/DAY);return n<1?'আজ':n==1?'কাল':bn(n)+' দিন পরে'};
+ const ST=['কাল','৩ দিন','৭ দিন','১৬ দিন','পাকা'];
+ /* সিঁড়ি: বল কোন ধাপ থেকে কোন ধাপে গেল */
+ const stair=(a,b)=>`<svg class="srst" viewBox="0 0 360 132" role="img" aria-label="${b>3?'পাকা হয়ে গেছে':ST[b]+' ধাপে'}">${ST.map((t,i)=>`<rect x="${8+i*70}" y="${104-i*17}" width="64" height="${28+i*17}" rx="8" fill="${i==b?(b>3?'#2fbf71':'#ffd23f'):i<b?'#bfe6cd':'#dfe9fb'}"/><text x="${40+i*70}" y="${122-i*17}" text-anchor="middle">${t}</text>`).join('')}<g class="srbl" style="--ax:${(a-b)*70}px;--ay:${(b-a)*17}px"><circle cx="${40+b*70}" cy="${88-b*17}" r="13" fill="${b>a?'#ff8a1f':'#e4571b'}" stroke="#0b1f4d" stroke-width="3"/><path d="M${35+b*70} ${86-b*17}v.1M${45+b*70} ${86-b*17}v.1" stroke="#0b1f4d" stroke-width="4" stroke-linecap="round"/><path d="${b>a?`M${34+b*70} ${91-b*17}q6 6 12 0`:`M${35+b*70} ${94-b*17}q5-4 10 0`}" fill="none" stroke="#0b1f4d" stroke-width="2.5" stroke-linecap="round"/></g></svg>`;
+
+ /* ---------- রিভিশনের পাতা ---------- */
+ function home(){const D=n(),S=live(),dn=revDone(),c=cur(),R=revT(),cn=[0,1,2,3].map(b=>S.filter(([,x])=>x.b==b).length);cn.push(Object.values(all()).filter(x=>x.b>3).length);save();
+  const t=T0(),W=Array.from({length:7},(_,i)=>{const d=plus(t,i);return[d,S.filter(([,x])=>i?x.d==d:x.d<=d).length]}),mx=Math.max(1,...W.map(w=>w[1])),tot=cn.reduce((a,b)=>a+b,0),L={};S.forEach(([,x])=>L[x.L]=(L[x.L]||0)+1);const Ls=Object.entries(L).sort((a,b)=>b[1]-a[1]).slice(0,5),go1=c||D||R.length;
+  const nxt=W.slice(1).find(w=>w[1]);
+  page(`<section class="blue srh"><div class="srt">${back('home','হোম')}<h1>স্মার্ট রিভিশন</h1><p>যেটা ভুল করেছ, সেটা ভুলে যাওয়ার ঠিক আগে নিজে থেকেই ফিরে আসবে।</p>${c?`<div class="srn"><b>${bn(c.c.filter(x=>x.a!=null&&!x.r).length)}/${bn(c.N)}</b><span>মাঝপথে থেমেছিলে</span></div><a class="btn go big" href="#sr-go">যেখানে ছিলে সেখান থেকে</a>`:D?`<div class="srn"><b>${bn(D)}</b><span>টি ভুল আজ ফিরে এসেছে</span></div><a class="btn go big" href="#sr-go">${D>SZ?`আজ ${bn(SZ)}টি দিয়ে শুরু করো`:'শুরু করো'}</a>`:go1&&!dn?`<div class="srn"><b>✓</b><span>আজ কোনো ভুল জমা নেই</span></div><a class="btn go big" href="#sr-go">আগের পড়া থেকে ${bn(SZ)}টি</a>`:dn?`<div class="srn"><b>✓</b><span>আজকেরটা শেষ${nxt?`, পরেরটা ${when(nxt[0])}`:''}</span></div>${R.length?'<a class="btn" href="#sr-go">আরেকবার দাও</a>':''}`:`<div class="srn"><b>০</b><span>এখনো কিছু জমা নেই</span></div><a class="btn go big" href="#chapters">একটা পাঠ পড়ো</a>`}</div><div class="sra">${xart('rev')}</div></section>
+  <section><h2>তোমার ভুলগুলো এখন কোন ধাপে</h2><p>একবার ঠিক হলে এক ধাপ উপরে। ভুল হলে আবার প্রথম ধাপে। চারবার ঠিক হলে পাকা।</p><div class="srs">${ST.map((s,i)=>`<div style="--h:${i}"><b>${bn(cn[i])}</b><span>${i?s:'১ দিন'}${i<4?' পরে':''}</span></div>`).join('')}</div>
+  <div class="srg"><div class="pn"><h2>সামনের ৭ দিন</h2><p>${tot?'কোন দিন কয়টি ফিরবে':'ভুল জমা হলে এখানে তার দিন দেখাবে'}</p><div class="srw">${W.map(([d,v],i)=>`<div class="${i?'':'td'}"><b>${v?bn(v):''}</b><i style="--v:${v?Math.max(10,v/mx*92).toFixed(0):4}"></i><span>${i?new Date(d).toLocaleDateString('bn-BD',{weekday:'short'}):'আজ'}</span></div>`).join('')}</div></div>
+  <div class="pn">${Ls.length?`<h2>যে টপিক বেশি ভোলো</h2><ul class="srl">${Ls.map(([i,v])=>`<li><a href="#l-${i}">${by(i).no} ${by(i).t}</a><b>${bn(v)}টি</b></li>`).join('')}</ul>`:'<h2>এখনো কোনো দুর্বল টপিক নেই</h2><p>যাচাই বা পরীক্ষায় যা ভুল হবে, তার টপিক এখানে দেখাবে।</p>'}<a class="hml" href="#mistakes">ভুলের খাতায় সব প্রশ্ন দেখো</a></div></div></section>
+  <section class="sky"><h2>কীভাবে কাজ করে</h2><ol class="srk">${[['ভুল হলে জমা হয়','যাচাই, পরীক্ষা বা মডেল টেস্ট, যেখানেই ভুল হোক।'],['সময়মতো ফিরে আসে','১ দিন, ৩ দিন, ৭ দিন, তারপর ১৬ দিন পরে। বোর্ড পরীক্ষা কাছে এলে আরও আগে।'],['সংখ্যা বদলে আসে','হিসাবের প্রশ্ন হলে নতুন সংখ্যা দেয়, তাই উত্তর মুখস্থ করে লাভ নেই।'],['আন্দাজ ধরা পড়ে','আন্দাজে ঠিক হলে সেটা বলে দাও, কাল আবার আসবে।']].map(([a,b],i)=>`<li><i>${bn(i+1)}</i><div><b>${a}</b><p>${b}</p></div></li>`).join('')}</ol></section>`)}
+
+ /* ---------- প্রশ্ন ---------- */
+ let end=null;
+ function run(){let s=cur();if(!s){s=make();if(!s.c.length)return location.replace('#sr');st.srs=s;save()}document.body.classList.add('focus');draw()}
+ function draw(mv){const s=st.srs,x=s.c[s.i],l=by(x.L),A=x.a!=null,right=A&&x.a===x.q[1][0],first=s.c.slice(0,s.N);
+  page(`<section class="srq"><div class="srb"><a href="#sr" aria-label="বন্ধ করো">✕</a><div class="srd" role="img" aria-label="${bn(s.N)}টির মধ্যে ${bn(Math.min(s.i+1,s.N))} নম্বর">${first.map((y,j)=>`<i class="${y.a==null?(j==s.i?'c':''):y.a===y.q[1][0]?(y.g?'g':'r'):'w'}"></i>`).join('')}</div><b>${x.r?'আবার':bn(s.i+1)+'/'+bn(s.N)}</b></div>
+  <div class="pn srp"><div class="srtg"><span class="${x.k?'o':''}">${x.r?'একটু আগে ভুল হয়েছিল':x.k?(x.n>1?`আগে ${bn(x.n)} বার ভুল করেছ`:'আগে একবার ভুল করেছ'):'আগের পড়া থেকে'}</span>${x.w?'<span class="n">নতুন সংখ্যায়</span>':''}<a href="#l-${l.id}">${l.no} ${l.t}</a></div>
+  <div class="q">${x.q[0]}</div><div class="opts">${x.o.map((o,j)=>`<button data-j="${j}" class="${A?(o===x.q[1][0]?'r':o===x.a?'x':''):''}" ${A?'disabled':''}>${o}</button>`).join('')}</div></div>
+  ${A?`<div class="pn srf ${right?'sy':'sn'}" aria-live="polite"><h2>${right?'ঠিক!':'এবার হয়নি'}</h2>${x.r?'':right?stair(x.k?x.b:0,x.k?x.b+1:1):stair(x.k&&x.b?x.b:0,0)}<p class="srm">${x.r?(right?'এবার ধরতে পেরেছ। কাল আরেকবার দেখব।':'সমস্যা নেই, একটু পরে আবার আসবে।'):right?(x.k?(x.b>2?'চারবার ঠিক! এটা পাকা হয়ে গেছে।':`আবার আসবে ${when(due(x.b+1))}।`):'এটা মনে আছে তোমার।'):'কাল আবার আসবে। আজও শেষে একবার দেখাব।'}</p><div class="srx"><b>কেন</b><p>${right?'':`সঠিক উত্তর: <strong>${x.q[1][0]}</strong><br>`}${x.q[2]}</p></div>
+  <div class="row">${right&&!x.r?'<button class="go big" data-n="1">জানতাম, পরেরটা</button><button data-n="2">আন্দাজে হয়েছে</button>':`<button class="go big" data-n="1">পরেরটা</button>${right?'':`<a class="btn" href="#l-${l.id}">পাঠটা খোলো</a>`}`}</div></div>`:''}</section>`);
+  if(!A)return;const f=document.querySelector('.srf');f.querySelector('[data-n]').focus({preventScroll:true});f.scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
+ function pick(j){const s=st.srs,x=s.c[s.i];if(x.a!=null||x.o[j]==null)return;x.a=x.o[j];if(x.a!==x.q[1][0]){
+   if(!x.r){const o=x.k&&all()[x.k];if(o&&o.q){noteWrong(o.L,o.q)}else noteWrong(x.L,x.q)}
+   if((x.r||0)<3)s.c.push({...x,o:shuf(x.q[1]),a:null,r:(x.r||0)+1})}
+  st.touched=1;save();draw()}
+ function next(g){const s=st.srs,x=s.c[s.i];if(x.a==null)return;if(x.a===x.q[1][0]&&!x.r){const o=x.k&&all()[x.k];if(g){x.g=1;const q=o&&o.q?o.q:x.q,k=wkey(q);all()[k]={L:x.L,q,b:0,d:due(0),t:Date.now(),n:o?.n||1}}else if(o&&o.b<4){x.u=up(x.k,o);delete st.wrong[x.k]}else delete st.wrong[wkey(x.q)]}
+  s.i++;if(s.i>=s.c.length)return fin();save();draw()}
+ function fin(){const s=st.srs,F=s.c.slice(0,s.N),ts={},w=[];let r=0;F.forEach(x=>{const z=ts[x.L]=ts[x.L]||[0,0],k=x.a===x.q[1][0];z[1]++;if(k){z[0]++;r++}else w.push([x.L,x.q,x.a])});const now=Date.now();st.srs=null;st.right+=r;
+  end={F,r,N:s.N,up:F.filter(x=>x.u&&x.u<4).length,pk:F.filter(x=>x.u>3).length,bk:F.filter(x=>x.g).length+w.length,xi:st.ex.length,w:w.length};gain(()=>st.ex.push({l:'rev',t:now,s:r,n:s.N,w,ts,d:Math.min(now-s.t,s.N*9e4)}));location.replace('#sr-end')}
+ function done(){if(!end)return location.replace('#sr');const e=end,m=n(),p=e.r/e.N;const nx=live().map(([,x])=>x.d).filter(d=>d>T0()).sort((a,b)=>a-b)[0];
+  page(`<section class="blue sre"><div class="srz" aria-hidden="true">${Array.from({length:p>=.6?16:0},(_,i)=>`<i style="--x:${(i*37)%100}%;--d:${(i%5)*.12}s;--c:${['#ffd23f','#ff8a1f','#8cf0b4','#8cc4ff'][i%4]}"></i>`).join('')}</div><h1>${p==1?'সব মনে আছে!':p>=.6?'আজকের রিভিশন শেষ!':'ভুলগুলো ধরা পড়েছে, এটাই লাভ'}</h1><p class="srs1"><b>${bn(e.r)}</b>/${bn(e.N)} প্রথমবারেই ঠিক</p><div class="sr3"><div><b>${bn(e.up)}</b>এক ধাপ উঠল</div><div><b>${bn(e.pk)}</b>পাকা হলো</div><div><b>${bn(e.bk)}</b>কাল আবার আসবে</div></div><p>${m?`আরও ${bn(m)}টি ভুল আজকের জন্য বাকি আছে।`:nx?`পরের রিভিশন ${when(nx)}।`:'এখন আর কিছু জমা নেই।'}</p><div class="row">${m?'<a class="btn go big" href="#sr-go">বাকিগুলোও দাও</a><a class="btn" href="#home">হোমে যাও</a>':'<a class="btn go big" href="#home">হোমে যাও</a>'}</div></section><section><h2>আজকের প্রশ্নগুলো</h2><p>চাপ দিলে সঠিক উত্তর আর কারণ দেখাবে।</p><ul class="mq srz2">${e.F.map(x=>{const k=x.a===x.q[1][0];return`<li class="${k?x.g?'g':'r':'w'}"><details><summary>${x.q[0]}<br><small>${k?x.g?'আন্দাজে ঠিক, কাল আসবে':x.u>3?'পাকা হলো':'ঠিক':'ভুল, কাল আসবে'} · ${by(x.L).no} ${by(x.L).t}</small></summary><p>সঠিক উত্তর: <span class="good">${x.q[1][0]}</span></p><p>${x.q[2]}</p></details></li>`}).join('')}</ul></section>`)}
+ const view=h=>{if(h=='sr-go'){run();$('app').onclick=e=>{const b=e.target.closest('button');if(!b||!st.srs)return;if(b.dataset.j!=null)pick(+b.dataset.j);else if(b.dataset.n)next(b.dataset.n=='2')};document.onkeydown=e=>{if(!st.srs||e.ctrlKey||e.metaKey||e.altKey||document.body.dataset.x)return;if(/^[1-4]$/.test(e.key))pick(+e.key-1)}}else if(h=='sr-end')done();else home()};
+ return{no,ok,n,any,view,cur,twin,due,make,IV}})();
