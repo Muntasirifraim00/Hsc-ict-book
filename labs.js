@@ -2,7 +2,7 @@
 const LABS={};
 const Lab=(el,s,view,act)=>{const r=()=>{const f=document.activeElement,k=el.contains(f)&&f.dataset.k;el.innerHTML=view(s);if(k){const n=[...el.querySelectorAll('[data-k]')].find(x=>x.dataset.k==k&&/BUTTON|INPUT/.test(x.tagName));n&&n.focus({preventScroll:true})}};
  el.onclick=e=>{const b=e.target.closest('[data-k]');if(!b||b.disabled||b.tagName=='INPUT')return;act(s,b.dataset.k,r);r()};r();return r};
-const goals=(list,n)=>`<ol class="goals">${list.map((g,i)=>`<li class="${i<n?'ok':i==n?'now':''}">${g}</li>`).join('')}</ol>`;
+const goals=(list,n)=>`<div class="lgl ${n>=list.length?'fin':''}"><ol class="goals">${list.map((g,i)=>`<li class="${i<n?'ok':i==n?'now':''}"><span>${g}</span></li>`).join('')}</ol><p class="gnow">${n<list.length?`<small>${list.length>1?`কাজ ${bn(n+1)}/${bn(list.length)}`:'তোমার কাজ'}</small><b>${list[n]}</b>`:`<small>${bn(list.length)}টির মধ্যে ${bn(list.length)}টি</small><b>সব কাজ শেষ!</b>`}</p></div>`;
 const say=(t,c='')=>`<div class="say ${c}" aria-live="polite">${FACE}<span>${t}</span></div>`;
 const FACE='<svg viewBox="0 0 44 52" aria-hidden="true"><path d="M14 38q0-6-5-10a16 16 0 1 1 26 0q-5 4-5 10z" fill="#fff" stroke="#0b1f4d" stroke-width="3"/><path d="M14 40h16v8H14z" fill="#0b1f4d"/><circle cx="17" cy="19" r="2.6"/><circle cx="27" cy="19" r="2.6"/><path d="M16 26q6 6 12 0" fill="none" stroke="#0b1f4d" stroke-width="2.6" stroke-linecap="round"/></svg>';
 const btn=(k,t,c='',x='')=>`<button data-k="${k}" class="${c}" ${x}>${t}</button>`;
