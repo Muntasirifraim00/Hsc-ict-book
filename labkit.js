@@ -58,5 +58,5 @@ function wrap(el,l,i,nm){const w=document.createElement('div'),key=l.id+':'+i;w.
   ok=n;msg=m;if(!touched)place()}).observe(el,{childList:true,subtree:true});
  if('IntersectionObserver'in window)new IntersectionObserver(E=>{if(E[0].isIntersecting){seen=1;place()}},{threshold:.2}).observe(el);else seen=1;
  if(!touched)addEventListener('resize',function f(){if(!el.isConnected||touched)return removeEventListener('resize',f);place()})}
-addEventListener('hashchange',stop);
+addEventListener('hashchange',()=>{stop();const e=$('lbto');if(e)e.className=''});
 return{on:l=>document.querySelectorAll('#lab .bench').forEach((e,i)=>wrap(e,l,i)),stop}})();
